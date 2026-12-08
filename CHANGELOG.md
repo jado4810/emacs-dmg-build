@@ -8,7 +8,15 @@
     * Fix some values of constants derived from build environment, such as,
       emacs-repository-version, emacs-repository-branch and source-directory
     * Suppress warning on site-init.el while building
+* Migration for recent environment including macOS 27
+    * Change image creation utility, from hdiutil to diskutil, and update dmg
+      image format
+    * Note that mechanism for building universal binaries still remains, but it
+      is no longer tested
 * Update middlewares below
+    * GnuTLS-3.8.14
+        * Also, add libtasn1-4.21.0 and GMP-6.3.0 because bundled libraries are
+          no longer available
     * tree-sitter-0.27.2
 
 ## 31.1 (2026-08-25)
