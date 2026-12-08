@@ -15,11 +15,11 @@ set -e -o pipefail
 EMACSVER=31.1
 #EMACSVER=31.1.90
 
-# GMP version
-GMPVER=6.3.0
-
 # libtasn1 version
 LIBTASN1VER=4.21.0
+
+# GMP version
+GMPVER=6.3.0
 
 # nettle version
 NETTLEVER=4.0
@@ -92,8 +92,8 @@ IMAGEDIR=$SCRIPTDIR/custom-images
 # Sources
 
 EMACSSRC=$SRCDIR/emacs-$EMACSVER
-GMPSRC=$SRCDIR/gmp-$GMPVER
 LIBTASN1SRC=$SRCDIR/libtasn1-$LIBTASN1VER
+GMPSRC=$SRCDIR/gmp-$GMPVER
 NETTLESRC=$SRCDIR/nettle-$NETTLEVER
 GNUTLSSRC=$SRCDIR/gnutls-$GNUTLSVER
 TREESITSRC=$SRCDIR/tree-sitter-$TREESITVER
@@ -107,8 +107,8 @@ case $EMACSVER in
   EMACS=$BUILDDIR/emacs-$EMACSVER
   ;;
 esac
-GMP=$BUILDDIR/gmp-$GMPVER
 LIBTASN1=$BUILDDIR/libtasn1-$LIBTASN1VER
+GMP=$BUILDDIR/gmp-$GMPVER
 NETTLE=$BUILDDIR/nettle-$NETTLEVER
 GNUTLS=$BUILDDIR/gnutls-$GNUTLSVER
 TREESIT=$BUILDDIR/tree-sitter-$TREESITVER
@@ -144,8 +144,8 @@ else
 fi
 
 EMACS_CFLAGS="-O2 -DFD_SETSIZE=10000 -DDARWIN_UNLIMITED_SELECT"
-GMP_CFLAGS="-O2 -pedantic"
 LIBTASN1_CFLAGS="-O2"
+GMP_CFLAGS="-O2 -pedantic"
 TREESIT_CFLAGS="-O3 -Wall"
 
 BUILD_CFLAGS=-I$PKGROOT$BUILD_INCLUDEDIR
@@ -400,13 +400,14 @@ cd $BUILDDIR
 
 extract_src $EMACSSRC $EMACS
 
-extract_src $GMPSRC $GMP
 extract_src $LIBTASN1SRC $LIBTASN1
 
 if [ "$BUILD_MODE" = "universal" ]; then
+  extract_src $GMPSRC $GMP arch
   extract_src $NETTLESRC $NETTLE arch
   extract_src $GNUTLSSRC $GNUTLS arch
 else
+  extract_src $GMPSRC $GMP
   extract_src $NETTLESRC $NETTLE
   extract_src $GNUTLSSRC $GNUTLS
 fi
@@ -452,49 +453,6 @@ fi
 # Build required libraries to include into the package -----------------
 
 echo
-echo "**********************************************"
-echo "**************** Building GMP ****************"
-echo "**********************************************"
-echo
-date +"%Y/%m/%d %T - GMP" >> $LOGFILE
-
-echo "cd $GMP"
-cd $GMP
-
-(
-  echo
-  echo "---- Entering subshell ----"
-  echo
-  if [ -n "$BUILD_MODE" ]; then
-    echo "export CFLAGS=\"${ARCH_FLAGS[*]} $GMP_CFLAGS\""
-    echo "export LDFLAGS=\"${ARCH_FLAGS[*]}\""
-    export CFLAGS="${ARCH_FLAGS[*]} $GMP_CFLAGS"
-    export LDFLAGS="${ARCH_FLAGS[*]}"
-  else
-    echo "export CFLAGS=\"$GMP_CFLAGS\""
-    export CFLAGS="$GMP_CFLAGS"
-  fi
-
-  echo "./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR"
-  ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR
-
-  echo
-  echo "---- Exiting subshell ----"
-  echo
-)
-
-# Adjust install_name to be relative to @rpath for bundled libraries
-# xxx libtool requires absolute libdir, so "make libdir=@rpath" will not work
-echo "sed -e '/-install_name/s/\\\\\\$rpath/@rpath/' -i '' libtool"
-sed -e '/-install_name/s/\\\$rpath/@rpath/' -i '' libtool
-
-echo "make -j$CORES"
-make -j$CORES
-
-echo "make install DESTDIR=$PKGROOT"
-make install DESTDIR=$PKGROOT
-
-echo
 echo "***************************************************"
 echo "**************** Building libtasn1 ****************"
 echo "***************************************************"
@@ -536,6 +494,84 @@ make -j$CORES
 
 echo "make install DESTDIR=$PKGROOT"
 make install DESTDIR=$PKGROOT
+
+echo
+echo "**********************************************"
+echo "**************** Building GMP ****************"
+echo "**********************************************"
+
+for arch in ${ARCHES[@]}; do
+  if [ "$BUILD_MODE" = "universal" ]; then
+    echo
+    echo "================ Target arch: $arch ================"
+    echo
+    date +"%Y/%m/%d %T - GMP/$arch" >> $LOGFILE
+
+    # Build by each architectures and concat, due to existence of assembly codes
+    echo "cd ${GMP}_$arch"
+    cd ${GMP}_$arch
+  else
+    echo
+    date +"%Y/%m/%d %T - GMP" >> $LOGFILE
+
+    echo "cd $GMP"
+    cd $GMP
+  fi
+
+  (
+    echo
+    echo "---- Entering subshell ----"
+    echo
+    if [ -n "$BUILD_MODE" ]; then
+      echo "export CFLAGS=\"-arch $arch $GMP_CFLAGS\""
+      echo "export LDFLAGS=\"-arch $arch\""
+      export CFLAGS="-arch $arch $GMP_CFLAGS"
+      export LDFLAGS="-arch $arch"
+    else
+      echo "export CFLAGS=\"$GMP_CFLAGS\""
+      export CFLAGS="$GMP_CFLAGS"
+    fi
+
+    if [ -n "$BUILD_MODE" ]; then
+      echo "arch -$arch ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR"
+      arch -$arch ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR
+    else
+      echo "./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR"
+      ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR
+    fi
+
+    echo
+    echo "---- Exiting subshell ----"
+    echo
+  )
+
+  # Adjust install_name to be relative to @rpath for bundled libraries
+  # xxx libtool requires absolute libdir, so "make libdir=@rpath" will not work
+  echo "sed -e '/-install_name/s/\\\\\\$rpath/@rpath/' -i '' libtool"
+  sed -e '/-install_name/s/\\\$rpath/@rpath/' -i '' libtool
+
+  echo "make -j$CORES"
+  make -j$CORES
+
+  if [ -n "$BUILD_MODE" ]; then
+    echo "arch -$arch make check"
+    arch -$arch make check
+  else
+    echo "make check"
+    make check
+  fi
+
+  make_install_arch $arch
+done
+
+if [ "$BUILD_MODE" = "universal" ]; then
+  echo
+  echo "================ Creating universal binaries ================"
+  echo
+  date +"%Y/%m/%d %T - GMP/universal" >> $LOGFILE
+
+  gen_univ_binaries
+fi
 
 echo
 echo "*************************************************"
