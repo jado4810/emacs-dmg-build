@@ -4,7 +4,7 @@ emacs-dmg-build: Gnu Emacs DMGパッケージビルダー
 [![Emacs 31 Ready](https://img.shields.io/badge/Emacs31-Ready-green?style=flag&logo=gnuemacs&logoColor=white&labelColor=7F5AB6)](https://github.com/jado4810/emacs-dmg-build/releases/tag/31.1)
 [![Emacs 30 Ready](https://img.shields.io/badge/Emacs30-Ready-green?style=flag&logo=gnuemacs&logoColor=white&labelColor=7F5AB6)](https://github.com/jado4810/emacs-dmg-build/releases/tag/30.2)
 [![Emacs 29 Ready](https://img.shields.io/badge/Emacs29-Ready-green?style=flag&logo=gnuemacs&logoColor=white&labelColor=7F5AB6)](https://github.com/jado4810/emacs-dmg-build/releases/tag/29.4)
-[![macOS26 Ready](https://img.shields.io/badge/macOS26-Ready-green?style=flat&logo=apple&logoColor=white&labelColor=black)](https://www.apple.com/macos/)
+[![macOS27 Ready](https://img.shields.io/badge/macOS27-Ready-green?style=flat&logo=apple&logoColor=white&labelColor=black)](https://www.apple.com/macos/)
 
 [EN](./README.md)|JA
 
@@ -36,14 +36,30 @@ Emacs29以降で標準となったtreesitに対応しており、いくつかの
 Gnuミラー([https://ftpmirror.gnu.org/emacs/](https://ftpmirror.gnu.org/emacs/))からダウンロードできます。
 メインサーバー([https://ftp.gnu.org/gnu/emacs/](https://ftp.gnu.org/gnu/emacs/))も利用できます。
 
-#### b. nettleのソース
+#### b. libtasn1のソース
+
+GnuTLSに必須となる、ASN.1構造を扱う実装です。
+GnuTLS-3.8.14以降で必須となりました。
+
+Gnuミラー([https://ftpmirror.gnu.org/libtasn1/](https://ftpmirror.gnu.org/libtasn1/))からダウンロードできます。
+メインサーバー([https://ftp.gnu.org/gnu/libtasn1/](https://ftp.gnu.org/gnu/libtasn1/))も利用できます。
+
+#### c. Gnu GMPのソース
+
+GnuTLSおよびnettleに必須となる、多倍長演算の実装です。
+GnuTLS-3.8.14以降で必須となりました。
+
+Gnuミラー([https://ftpmirror.gnu.org/gmp/](https://ftpmirror.gnu.org/gmp/))からダウンロードできます。
+メインサーバー([https://ftp.gnu.org/gnu/nettle/](https://ftp.gnu.org/gnu/nettle/))や公式サイト([https://gmplib.org/download/gmp/](https://gmplib.org/download/gmp/))も利用できます。
+
+#### d. nettleのソース
 
 GnuTLSに必須となる、暗号アルゴリズムの実装です。
 
 Gnuミラー([https://ftpmirror.gnu.org/nettle/](https://ftpmirror.gnu.org/nettle/))からダウンロードできます。
 メインサーバー([https://ftp.gnu.org/gnu/nettle/](https://ftp.gnu.org/gnu/nettle/))も利用できます。
 
-#### c. GnuTLSのソース
+#### e. GnuTLSのソース
 
 SSL/TLSの実装です。
 EmacsはmacOS標準のOpenSSLではなく、GnuTLSが必要です。
@@ -56,7 +72,7 @@ GitLabプロジェクトのタグページ([https://gitlab.com/gnutls/gnutls/-/t
 > ビルドスクリプト中に指定したバージョンのものは動作確認済みですが、特に依存ライブラリーについては、それより新しいものでもおそらく動作します。
 > その場合、ビルドスクリプト中の指定を取得したバージョンに合わせてください。
 
-#### d. tree-sitterのソース
+#### f. tree-sitterのソース
 
 treesitが用いる構文解析アルゴリズムの実装です。
 
@@ -72,7 +88,7 @@ GitHubプロジェクトのリリースページ([https://github.com/tree-sitter
 
 #### a. 各ソース等のバージョン
 
-`EMACSVER`・`NETTLEVER`・`GNUTLSVER`・`TREESITVER`の値を、実際に取得したものと一致するようにしてください。
+`EMACSVER`・`LIBTASN1VER`・`GMPVER`・`NETTLEVER`・`GNUTLSVER`・`TREESITVER`の値を、実際に取得したものと一致するようにしてください。
 
 #### b. site-lispの格納先パス
 
@@ -197,9 +213,6 @@ $ brew install pkgconf
 
 まず、treesitの文法規則のソースを取得します。
 取得済みの場合 git pull で最新への更新を行いますが、更新が不要な場合は`-n`を追加してください。
-
-文法規則のソース取得、更新を除くと、Apple M5の環境で3分程度かかります。
-ユニバーサルバイナリーの場合、6分程度となります。
 
 ```console
 $ sh emacs-dmg-build.sh [-n]

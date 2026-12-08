@@ -4,7 +4,7 @@ emacs-dmg-build: DMG Package Builder of Gnu Emacs
 [![Emacs 31 Ready](https://img.shields.io/badge/Emacs31-Ready-green?style=flag&logo=gnuemacs&logoColor=white&labelColor=7F5AB6)](https://github.com/jado4810/emacs-dmg-build/releases/tag/31.1)
 [![Emacs 30 Ready](https://img.shields.io/badge/Emacs30-Ready-green?style=flag&logo=gnuemacs&logoColor=white&labelColor=7F5AB6)](https://github.com/jado4810/emacs-dmg-build/releases/tag/30.2)
 [![Emacs 29 Ready](https://img.shields.io/badge/Emacs29-Ready-green?style=flag&logo=gnuemacs&logoColor=white&labelColor=7F5AB6)](https://github.com/jado4810/emacs-dmg-build/releases/tag/29.4)
-[![macOS26 Ready](https://img.shields.io/badge/macOS26-Ready-green?style=flat&logo=apple&logoColor=white&labelColor=black)](https://www.apple.com/macos/)
+[![macOS27 Ready](https://img.shields.io/badge/macOS27-Ready-green?style=flat&logo=apple&logoColor=white&labelColor=black)](https://www.apple.com/macos/)
 
 EN|[JA](./README-ja.md)
 
@@ -34,14 +34,29 @@ It will recognize both `.tar.gz` and `.tar.xz` formats automatically.
 Available on Gnu mirror ([https://ftpmirror.gnu.org/emacs/](https://ftpmirror.gnu.org/emacs/)),
 or primary ([https://ftp.gnu.org/gnu/emacs/](https://ftp.gnu.org/gnu/emacs/)).
 
-#### b. Source of nettle
+#### b. Source of libtasn1
+
+Implementation for handling ASN.1 structures, required for GnuTLS when using GnuTLS-3.8.14 or later.
+
+Available on Gnu mirror ([https://ftpmirror.gnu.org/libtasn1/](https://ftpmirror.gnu.org/libtasn1/)),
+or primary ([https://ftp.gnu.org/gnu/libtasn1/](https://ftp.gnu.org/gnu/libtasn1/)).
+
+#### c. Source of Gnu GMP
+
+Implementation of multiple precision arithmetic, required for GnuTLS and nettle when using GnuTLS-3.8.14 or later.
+
+Available on Gnu mirror ([https://ftpmirror.gnu.org/gmp/](https://ftpmirror.gnu.org/gmp/)),
+primary ([https://ftp.gnu.org/gnu/gmp/](https://ftp.gnu.org/gnu/gmp/)),
+or project official site ([https://gmplib.org/download/gmp/](https://gmplib.org/download/gmp/)).
+
+#### d. Source of nettle
 
 Implementation of cryptographic algorithm, required for GnuTLS.
 
 Available on Gnu mirror ([https://ftpmirror.gnu.org/nettle/](https://ftpmirror.gnu.org/nettle/)),
 or primary ([https://ftp.gnu.org/gnu/nettle/](https://ftp.gnu.org/gnu/nettle/)).
 
-#### c. Source of GnuTLS
+#### e. Source of GnuTLS
 
 Implementation of SSL/TLS.
 Emacs requires GnuTLS, not OpenSSL coming with macOS.
@@ -54,7 +69,7 @@ or GitLab tags page ([https://gitlab.com/gnutls/gnutls/-/tags](https://gitlab.co
 > We checked the versions specified in the build script, but newer ones should work, especially for required libraries.
 > In that case, set versions in the script to match retrieved ones.
 
-#### d. Source of tree-sitter
+#### f. Source of tree-sitter
 
 Implementation of parsing algorithm used by treesit.
 
@@ -70,7 +85,7 @@ Edit the build script (`emacs-dmg-build.sh`) to modify the following variables n
 
 #### a. Versions of each sources
 
-Set `EMACSVER`, `NETTLEVER`, `GNUTLSVER` and `TREESITVER` values to match those of retrieved ones.
+Set `EMACSVER`, `LIBTASN1VER`, `GMPVER`, `NETTLEVER`, `GNUTLSVER` and `TREESITVER` values to match those of retrieved ones.
 
 #### b. Path where site-lisp will be stored
 
@@ -193,9 +208,6 @@ Execute the build script to create the dmg package under `build`.
 
 First, it gets required sources of grammar rules for treesit.
 It tries to update to the current version with "git pull" if already got; `-n` available to disable updating.
-
-It takes about 3 minutes in the environment of Apple M5, excluding getting or updating of sources of grammar rules.
-For universal binaries, it takes about 6 minutes.
 
 ```console
 $ sh emacs-dmg-build.sh [-n]
