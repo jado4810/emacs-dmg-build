@@ -15,11 +15,17 @@ set -e -o pipefail
 EMACSVER=31.1
 #EMACSVER=31.1.90
 
+# GMP version
+GMPVER=6.3.0
+
+# libtasn1 version
+LIBTASN1VER=4.21.0
+
 # nettle version
 NETTLEVER=4.0
 
 # GnuTLS version
-GNUTLSVER=3.8.13
+GNUTLSVER=3.8.14
 
 # tree-sitter version
 TREESITVER=0.27.2
@@ -86,6 +92,8 @@ IMAGEDIR=$SCRIPTDIR/custom-images
 # Sources
 
 EMACSSRC=$SRCDIR/emacs-$EMACSVER
+GMPSRC=$SRCDIR/gmp-$GMPVER
+LIBTASN1SRC=$SRCDIR/libtasn1-$LIBTASN1VER
 NETTLESRC=$SRCDIR/nettle-$NETTLEVER
 GNUTLSSRC=$SRCDIR/gnutls-$GNUTLSVER
 TREESITSRC=$SRCDIR/tree-sitter-$TREESITVER
@@ -99,6 +107,8 @@ case $EMACSVER in
   EMACS=$BUILDDIR/emacs-$EMACSVER
   ;;
 esac
+GMP=$BUILDDIR/gmp-$GMPVER
+LIBTASN1=$BUILDDIR/libtasn1-$LIBTASN1VER
 NETTLE=$BUILDDIR/nettle-$NETTLEVER
 GNUTLS=$BUILDDIR/gnutls-$GNUTLSVER
 TREESIT=$BUILDDIR/tree-sitter-$TREESITVER
@@ -134,6 +144,8 @@ else
 fi
 
 EMACS_CFLAGS="-O2 -DFD_SETSIZE=10000 -DDARWIN_UNLIMITED_SELECT"
+GMP_CFLAGS="-O2 -pedantic"
+LIBTASN1_CFLAGS="-O2"
 TREESIT_CFLAGS="-O3 -Wall"
 
 BUILD_CFLAGS=-I$PKGROOT$BUILD_INCLUDEDIR
@@ -388,6 +400,9 @@ cd $BUILDDIR
 
 extract_src $EMACSSRC $EMACS
 
+extract_src $GMPSRC $GMP
+extract_src $LIBTASN1SRC $LIBTASN1
+
 if [ "$BUILD_MODE" = "universal" ]; then
   extract_src $NETTLESRC $NETTLE arch
   extract_src $GNUTLSSRC $GNUTLS arch
@@ -437,6 +452,92 @@ fi
 # Build required libraries to include into the package -----------------
 
 echo
+echo "**********************************************"
+echo "**************** Building GMP ****************"
+echo "**********************************************"
+echo
+date +"%Y/%m/%d %T - GMP" >> $LOGFILE
+
+echo "cd $GMP"
+cd $GMP
+
+(
+  echo
+  echo "---- Entering subshell ----"
+  echo
+  if [ -n "$BUILD_MODE" ]; then
+    echo "export CFLAGS=\"${ARCH_FLAGS[*]} $GMP_CFLAGS\""
+    echo "export LDFLAGS=\"${ARCH_FLAGS[*]}\""
+    export CFLAGS="${ARCH_FLAGS[*]} $GMP_CFLAGS"
+    export LDFLAGS="${ARCH_FLAGS[*]}"
+  else
+    echo "export CFLAGS=\"$GMP_CFLAGS\""
+    export CFLAGS="$GMP_CFLAGS"
+  fi
+
+  echo "./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR"
+  ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR
+
+  echo
+  echo "---- Exiting subshell ----"
+  echo
+)
+
+# Adjust install_name to be relative to @rpath for bundled libraries
+# xxx libtool requires absolute libdir, so "make libdir=@rpath" will not work
+echo "sed -e '/-install_name/s/\\\\\\$rpath/@rpath/' -i '' libtool"
+sed -e '/-install_name/s/\\\$rpath/@rpath/' -i '' libtool
+
+echo "make -j$CORES"
+make -j$CORES
+
+echo "make install DESTDIR=$PKGROOT"
+make install DESTDIR=$PKGROOT
+
+echo
+echo "***************************************************"
+echo "**************** Building libtasn1 ****************"
+echo "***************************************************"
+echo
+date +"%Y/%m/%d %T - libtasn1" >> $LOGFILE
+
+echo "cd $LIBTASN1"
+cd $LIBTASN1
+
+(
+  echo
+  echo "---- Entering subshell ----"
+  echo
+  if [ -n "$BUILD_MODE" ]; then
+    echo "export CFLAGS=\"${ARCH_FLAGS[*]} $LIBTASN1_CFLAGS\""
+    echo "export LDFLAGS=\"${ARCH_FLAGS[*]}\""
+    export CFLAGS="${ARCH_FLAGS[*]} $LIBTASN1_CFLAGS"
+    export LDFLAGS="${ARCH_FLAGS[*]}"
+  else
+    echo "export CFLAGS=\"$LIBTASN1_CFLAGS\""
+    export CFLAGS="$LIBTASN1_CFLAGS"
+  fi
+
+  echo "./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR"
+  ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR
+
+  echo
+  echo "---- Exiting subshell ----"
+  echo
+)
+
+# Adjust install_name to be relative to @rpath for bundled libraries
+# xxx libtool requires absolute libdir, so "make libdir=@rpath" will not work
+echo "sed -e '/-install_name/s/\\\\\\$rpath/@rpath/' -i '' libtool"
+sed -e '/-install_name/s/\\\$rpath/@rpath/' -i '' libtool
+
+echo "make -j$CORES"
+make -j$CORES
+
+echo "make install DESTDIR=$PKGROOT"
+make install DESTDIR=$PKGROOT
+
+echo
 echo "*************************************************"
 echo "**************** Building nettle ****************"
 echo "*************************************************"
@@ -459,25 +560,34 @@ for arch in ${ARCHES[@]}; do
     cd ${NETTLE}
   fi
 
+  # Bundles libraries are to be shown under lib while configuring nettle
+  echo "ln -s $PKGROOT$LIBDIR/libgmp.* lib"
+  ln -s $PKGROOT$LIBDIR/libgmp.* lib
+
   (
     echo
     echo "---- Entering subshell ----"
     echo
     if [ -n "$BUILD_MODE" ]; then
-      echo "export CFLAGS=\"-arch $arch\""
-      echo "export LDFLAGS=\"-arch $arch\""
-      export CFLAGS="-arch $arch"
-      export LDFLAGS="-arch $arch"
+      echo "export CFLAGS=\"-arch $arch $BUILD_CFLAGS\""
+      echo "export LDFLAGS=\"-arch $arch $BUILD_LDFLAGS -Wl,-rpath,@executable_path/lib\""
+      export CFLAGS="-arch $arch $BUILD_CFLAGS"
+      export LDFLAGS="-arch $arch $BUILD_LDFLAGS -Wl,-rpath,@executable_path/lib"
+    else
+      echo "export CFLAGS=\"$BUILD_CFLAGS\""
+      echo "export LDFLAGS=\"$BUILD_LDFLAGS -Wl,-rpath,@executable_path/lib\""
+      export CFLAGS="$BUILD_CFLAGS"
+      export LDFLAGS="$BUILD_LDFLAGS -Wl,-rpath,@executable_path/lib"
     fi
     echo "export PKG_CONFIG_PATH=$BUILD_PKG_CONFIG_PATH"
     export PKG_CONFIG_PATH=$BUILD_PKG_CONFIG_PATH
 
     if [ -n "$BUILD_MODE" ]; then
-      echo "arch -$arch ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --disable-static --enable-mini-gmp --disable-documentation"
-      arch -$arch ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --disable-static --enable-mini-gmp --disable-documentation
+      echo "arch -$arch ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --disable-static --disable-documentation"
+      arch -$arch ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --disable-static --disable-documentation
     else
-      echo "./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --disable-static --enable-mini-gmp --disable-documentation"
-      ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --disable-static --enable-mini-gmp --disable-documentation
+      echo "./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --disable-static --disable-documentation"
+      ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --disable-static --disable-documentation
     fi
 
     echo
@@ -534,11 +644,19 @@ for arch in ${ARCHES[@]}; do
       export CFLAGS="-arch $arch"
       export LDFLAGS="-arch $arch"
     fi
+    echo "export GMP_CFLAGS=\"$BUILD_CFLAGS\""
+    echo "export GMP_LIBS=\"$BUILD_LDFLAGS -lgmp\""
+    echo "export LIBTASN1_CFLAGS=\"$BUILD_CFLAGS\""
+    echo "export LIBTASN1_LIBS=\"$BUILD_LDFLAGS -ltasn1\""
     echo "export NETTLE_CFLAGS=\"$BUILD_CFLAGS\""
     echo "export NETTLE_LIBS=\"$BUILD_LDFLAGS -lnettle\""
     echo "export HOGWEED_CFLAGS=\"$BUILD_CFLAGS\""
     echo "export HOGWEED_LIBS=\"$BUILD_LDFLAGS -lhogweed\""
     echo "export PKG_CONFIG_PATH=$BUILD_PKG_CONFIG_PATH"
+    export GMP_CFLAGS="$BUILD_CFLAGS"
+    export GMP_LIBS="$BUILD_LDFLAGS -lgmp"
+    export LIBTASN1_CFLAGS="$BUILD_CFLAGS"
+    export LIBTASN1_LIBS="$BUILD_LDFLAGS -ltasn1"
     export NETTLE_CFLAGS="$BUILD_CFLAGS"
     export NETTLE_LIBS="$BUILD_LDFLAGS -lnettle"
     export HOGWEED_CFLAGS="$BUILD_CFLAGS"
@@ -546,11 +664,11 @@ for arch in ${ARCHES[@]}; do
     export PKG_CONFIG_PATH=$BUILD_PKG_CONFIG_PATH
 
     if [ -n "$BUILD_MODE" ]; then
-      echo "arch -$arch ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --with-nettle-mini --with-included-libtasn1 --with-included-unistring --without-p11-kit --without-zstd --without-brotli --disable-cxx --disable-static --disable-tools --disable-doc"
-      arch -$arch ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --with-nettle-mini --with-included-libtasn1 --with-included-unistring --without-p11-kit --without-zstd --without-brotli --disable-cxx --disable-static --disable-tools --disable-doc
+      echo "arch -$arch ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --with-included-unistring --without-p11-kit --without-zstd --without-brotli --disable-cxx --disable-static --disable-tools --disable-doc"
+      arch -$arch ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --with-included-unistring --without-p11-kit --without-zstd --without-brotli --disable-cxx --disable-static --disable-tools --disable-doc
     else
-      echo "./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --with-nettle-mini --with-included-libtasn1 --with-included-unistring --without-p11-kit --without-zstd --without-brotli --disable-cxx --disable-static --disable-tools --disable-doc"
-      ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --with-nettle-mini --with-included-libtasn1 --with-included-unistring --without-p11-kit --without-zstd --without-brotli --disable-cxx --disable-static --disable-tools --disable-doc
+      echo "./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --with-included-unistring --without-p11-kit --without-zstd --without-brotli --disable-cxx --disable-static --disable-tools --disable-doc"
+      ./configure --prefix=$BUILD_PREFIX --libdir=$LIBDIR --with-included-unistring --without-p11-kit --without-zstd --without-brotli --disable-cxx --disable-static --disable-tools --disable-doc
     fi
 
     echo
