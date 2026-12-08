@@ -691,7 +691,7 @@ if [ "$BUILD_MODE" = "universal" ]; then
   echo
   echo "================ Creating universal binaries ================"
   echo
-  date +"%Y/%m/%d %T - GnuTLS/lipo" >> $LOGFILE
+  date +"%Y/%m/%d %T - GnuTLS/universal" >> $LOGFILE
 
   gen_univ_binaries
 fi
