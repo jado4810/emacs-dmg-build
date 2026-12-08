@@ -1028,8 +1028,13 @@ date +"%Y/%m/%d %T - Package" >> $LOGFILE
 echo "ln -s $APPROOT $PKGROOT$APPROOT"
 ln -s $APPROOT $PKGROOT$APPROOT
 
-echo "hdiutil create -ov -srcfolder $PKGROOT$APPROOT -fs HFS+ -format UDBZ -volname Emacs $BUILDDIR/Emacs-$EMACSVER.dmg"
-hdiutil create -ov -srcfolder $PKGROOT$APPROOT -fs HFS+ -format UDBZ -volname Emacs $BUILDDIR/Emacs-$EMACSVER.dmg
+if which diskutil > /dev/null; then
+  echo "diskutil image create from --format ULFO --volumeName Emacs $PKGROOT$APPROOT $BUILDDIR/Emacs-$EMACSVER.dmg"
+  diskutil image create from --format ULFO --volumeName Emacs $PKGROOT$APPROOT $BUILDDIR/Emacs-$EMACSVER.dmg
+else
+  echo "hdiutil create -ov -fs APFS -format ULFO -volname Emacs -srcfolder $PKGROOT$APPROOT $BUILDDIR/Emacs-$EMACSVER.dmg"
+  hdiutil create -ov -fs APFS -format ULFO -volname Emacs -srcfolder $PKGROOT$APPROOT $BUILDDIR/Emacs-$EMACSVER.dmg
+fi
 
 echo "xattr -c $BUILDDIR/Emacs-$EMACSVER.dmg"
 xattr -c $BUILDDIR/Emacs-$EMACSVER.dmg
