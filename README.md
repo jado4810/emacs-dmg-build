@@ -128,10 +128,14 @@ It might be fine to leave it at the defaults.
 However, please add items as required.
 
 The format of each line is like below; to build at the subdirectory, specify the third element.
-Specify another language name, corresponding to the source to share, instead of url to build multiple grammars from a single source by specifying different subdirectories.
+Specify url part as following:
+
+* Git repository url
+* Source archive url and its version in `url#version` form; assumes to fetch GitHub release assets
+* Another language name; must be build in another subdirectory of single shared tree
 
 ``` bash
-'language;url-of-git-repository-to-get-source--or-another-language[;subdirectory]'
+'language;url[;subdirectory]'
 ```
 
 #### h. Target architectures
@@ -215,6 +219,16 @@ $ sh emacs-dmg-build.sh [-n]
 
 The source packages are expanded under `build`.
 You can delete them if not necessary.
+
+Note
+----
+
+To use built-in grammars of treesit, activate the corresponding treesit-compatible modes.
+
+On Emacs31 or later, those modes are also included as bundled libraries with the exception of those for Perl.
+To use perl-ts-mode, put the file distributed below in the directory included in load-path and add the necessary configurations.
+
+* https://github.com/jado4810/perl-ts-mode
 
 License
 -------

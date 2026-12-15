@@ -51,7 +51,7 @@ TSGRAMMARS=(
   'dockerfile;https://github.com/camdencheek/tree-sitter-dockerfile'
   'json;https://github.com/tree-sitter/tree-sitter-json'
   'yaml;https://github.com/tree-sitter-grammars/tree-sitter-yaml'
-# maybe works with Emacs31.1 or later
+# Works with Emacs31.1 or later
   'c;https://github.com/tree-sitter/tree-sitter-c'
   'c-sharp;https://github.com/tree-sitter/tree-sitter-c-sharp'
   'cpp;https://github.com/tree-sitter/tree-sitter-cpp'
@@ -72,6 +72,10 @@ TSGRAMMARS=(
   'scala;https://github.com/tree-sitter/tree-sitter-scala'
   'tsx;typescript;tsx'
   'typescript;https://github.com/tree-sitter/tree-sitter-typescript;typescript'
+# Works with third-party ts compatible modes
+# perl-ts-mode.el - https://github.com/jado4810/perl-ts-mode
+  'perl;https://github.com/tree-sitter-perl/tree-sitter-perl/releases/download/v2.1.3/tree-sitter-perl.tar.gz#v2.1.3'
+  'pod;https://github.com/tree-sitter-perl/tree-sitter-pod/releases/download/v1.1.0/tree-sitter-pod.tar.gz#v1.1.0'
 )
 
 # Target architectures
@@ -364,6 +368,39 @@ else
     name=${spec%%;*}
 
     case $repo in
+    http*#*)
+      url=${repo%#*}
+      tag=${repo##*#}
+
+      if [ ! -f $GRAMMARSSRC/$name/$tag ]; then
+        if [ -d $GRAMMARSSRC/$name ]; then
+          echo "rm -rf $GRAMMARSSRC/$name"
+          rm -rf $GRAMMARSSRC/$name
+        fi
+        echo "mkdir -p $GRAMMARSSRC/$name"
+        mkdir -p $GRAMMARSSRC/$name
+        echo "cd $GRAMMARSSRC/$name"
+        cd $GRAMMARSSRC/$name
+
+        case $url in
+        *.tar.gz)
+          sw=z
+          ;;
+        *.tar.bz2)
+          sw=j
+          ;;
+        *.tar.xz)
+          sw=J
+          ;;
+        esac
+        echo "curl -L $url | tar ${sw}xf -"
+        curl -L $url | tar ${sw}xf -
+
+        echo "touch $GRAMMARSSRC/$name/$tag"
+        touch $GRAMMARSSRC/$name/$tag
+      fi
+      ;;
+
     http*)
       if [ -d $GRAMMARSSRC/$name ]; then
         echo "cd $GRAMMARSSRC/$name"
