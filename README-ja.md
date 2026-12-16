@@ -227,10 +227,11 @@ $ sh emacs-dmg-build.sh [-n]
 備考
 ----
 
-treesitの文法規則として同梱しているモジュール群は、対応するtreesit系モードから使用します。
+同梱しているtreesitの文法規則は、対応するtreesit用モードから使用します。
+これらは、通常*lang*-ts-modeという名前になっています。
 
-Emacs31以降では、標準ライブラリーとして同梱されているモードを使用できますが、Perlのみ含まれていません。
-perl-ts-modeを用いる場合、以下で公開しているものをload-pathの切れたところに格納し、必要な設定を追加してください。
+Emacs31以降では、これらのモードはPerl用を除いて標準のlispとして利用できます。
+perl-ts-modeを使用する場合、以下で公開しているファイルをload-pathの切れたところに格納し、必要な設定を行ってください。
 
 * https://github.com/jado4810/perl-ts-mode
 

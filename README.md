@@ -223,10 +223,10 @@ You can delete them if not necessary.
 Note
 ----
 
-To use built-in grammars of treesit, activate the corresponding treesit-compatible modes.
+To use the included grammar of treesit, enable the corresponding treesit-compatible mode, which is usually named *lang*-ts-mode.
 
-On Emacs31 or later, those modes are also included as bundled libraries with the exception of those for Perl.
-To use perl-ts-mode, put the file distributed below in the directory included in load-path and add the necessary configurations.
+On Emacs31 or later, these modes are available as standard lisps except the mode for Perl.
+To use perl-ts-mode, put the file distributed below into the directory in load-path and make the appropriate configurations.
 
 * https://github.com/jado4810/perl-ts-mode
 
