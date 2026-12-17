@@ -225,7 +225,7 @@ Note
 
 To use the included grammar of treesit, enable the corresponding treesit-compatible mode, which is usually named *lang*-ts-mode.
 
-On Emacs31 or later, these modes are available as standard lisps except the mode for Perl.
+These modes are available as standard lisps except the mode for Perl.
 To use perl-ts-mode, put the file distributed below into the directory in load-path and make the appropriate configurations.
 
 * https://github.com/jado4810/perl-ts-mode
