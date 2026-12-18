@@ -28,7 +28,7 @@ NETTLEVER=4.0
 GNUTLSVER=3.8.14
 
 # tree-sitter version
-TREESITVER=0.27.2
+TREESITVER=0.27.3
 
 # site-lisp path
 SITELISP="/Library/Application Support/Emacs/site-lisp"
