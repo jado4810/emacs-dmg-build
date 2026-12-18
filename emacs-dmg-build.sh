@@ -74,7 +74,7 @@ TSGRAMMARS=(
   'typescript;https://github.com/tree-sitter/tree-sitter-typescript;typescript'
 # Works with third-party ts compatible modes
 # perl-ts-mode.el - https://github.com/jado4810/perl-ts-mode
-  'perl;https://github.com/tree-sitter-perl/tree-sitter-perl/releases/download/v2.1.3/tree-sitter-perl.tar.gz#v2.1.3'
+  'perl;https://github.com/tree-sitter-perl/tree-sitter-perl/releases/download/v2.1.4/tree-sitter-perl.tar.gz#v2.1.4'
   'pod;https://github.com/tree-sitter-perl/tree-sitter-pod/releases/download/v1.1.0/tree-sitter-pod.tar.gz#v1.1.0'
 )
 
