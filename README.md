@@ -19,7 +19,7 @@ It works without any dependefncies on external libraries; supporting treesit ava
 Applies some patches from [Emacs Plus](https://github.com/d12frosted/homebrew-emacs-plus).
 Also, [inline patch](https://github.com/takaxp/ns-inline-patch) would be available useful for CJK environment.
 
-And more, modern high resolution icons set delivered from [Emacs MacPort](https://bitbucket.org/mituharu/emacs-mac) is available.
+And more, modern high resolution icons set delivered from [Emacs MacPort](https://github.com/jdtsmith/emacs-mac) is available.
 
 How to build
 ------------
@@ -241,4 +241,4 @@ External patches under [patches/plus](./patches/plus), [patches/inline](./patche
 
 * Emacs Plus - https://github.com/d12frosted/homebrew-emacs-plus
 * ns-inline-patch - https://github.com/takaxp/ns-inline-patch
-* Emacs MacPort - https://bitbucket.org/mituharu/emacs-mac
+* Emacs MacPort - https://github.com/jdtsmith/emacs-mac

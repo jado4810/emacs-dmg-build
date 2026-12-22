@@ -21,7 +21,7 @@ Emacs29以降で標準となったtreesitに対応しており、いくつかの
 [Emacs Plus](https://github.com/d12frosted/homebrew-emacs-plus)のパッチをいくつか適用しています。
 また、CJK環境で有用な[インラインパッチ](https://github.com/takaxp/ns-inline-patch)も選択可能です。
 
-加えて、[Emacs MacPort](https://bitbucket.org/mituharu/emacs-mac)が採用している高解像度アイコンも利用できます。
+加えて、[Emacs MacPort](https://github.com/jdtsmith/emacs-mac)が採用している高解像度アイコンも利用できます。
 
 使い方
 ------
@@ -247,4 +247,4 @@ perl-ts-modeを使用する場合、以下で公開しているファイルをlo
 
 * Emacs Plus … https://github.com/d12frosted/homebrew-emacs-plus
 * ns-inline-patch … https://github.com/takaxp/ns-inline-patch
-* Emacs MacPort … https://bitbucket.org/mituharu/emacs-mac
+* Emacs MacPort … https://github.com/jdtsmith/emacs-mac
