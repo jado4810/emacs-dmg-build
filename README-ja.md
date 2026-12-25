@@ -67,11 +67,6 @@ EmacsはmacOS標準のOpenSSLではなく、GnuTLSが必要です。
 公式サイト([https://www.gnutls.org/download.html](https://www.gnutls.org/download.html))からダウンロードできます。
 GitLabプロジェクトのタグページ([https://gitlab.com/gnutls/gnutls/-/tags](https://gitlab.com/gnutls/gnutls/-/tags))も利用できます。
 
-> [!NOTE]
->
-> ビルドスクリプト中に指定したバージョンのものは動作確認済みですが、特に依存ライブラリーについては、それより新しいものでもおそらく動作します。
-> その場合、ビルドスクリプト中の指定を取得したバージョンに合わせてください。
-
 #### f. tree-sitterのソース
 
 treesitが用いる構文解析アルゴリズムの実装です。
@@ -86,9 +81,14 @@ GitHubプロジェクトのリリースページ([https://github.com/tree-sitter
 
 ビルドスクリプト(`emacs-dmg-build.sh`)を編集し、先頭付近の以下の設定値を修正してください。
 
-#### a. 各ソース等のバージョン
+#### a. 各ソースのバージョン
 
 `EMACSVER`・`LIBTASN1VER`・`GMPVER`・`NETTLEVER`・`GNUTLSVER`・`TREESITVER`の値を、実際に取得したものと一致するようにしてください。
+
+> [!NOTE]
+>
+> ビルドスクリプト中に指定したバージョンのものは動作確認済みですが、特に依存ライブラリーについては、それより新しいものでもおそらく動作します。
+> その場合、ビルドスクリプト中の指定を取得したバージョンに合わせてください。
 
 #### b. site-lispの格納先パス
 

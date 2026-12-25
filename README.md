@@ -64,11 +64,6 @@ Emacs requires GnuTLS, not OpenSSL coming with macOS.
 Available on official site ([https://www.gnutls.org/download.html](https://www.gnutls.org/download.html)),
 or GitLab tags page ([https://gitlab.com/gnutls/gnutls/-/tags](https://gitlab.com/gnutls/gnutls/-/tags)).
 
-> [!NOTE]
->
-> We checked the versions specified in the build script, but newer ones should work, especially for required libraries.
-> In that case, set versions in the script to match retrieved ones.
-
 #### f. Source of tree-sitter
 
 Implementation of parsing algorithm used by treesit.
@@ -86,6 +81,11 @@ Edit the build script (`emacs-dmg-build.sh`) to modify the following variables n
 #### a. Versions of each sources
 
 Set `EMACSVER`, `LIBTASN1VER`, `GMPVER`, `NETTLEVER`, `GNUTLSVER` and `TREESITVER` values to match those of retrieved ones.
+
+> [!NOTE]
+>
+> We checked the versions specified in the build script, but newer ones should work, especially for required libraries.
+> In that case, set versions in the script to match retrieved ones.
 
 #### b. Path where site-lisp will be stored
 
