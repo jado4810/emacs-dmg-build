@@ -239,7 +239,6 @@ PATCHES=(`find_patches plus`)
 
 do_extract_src () {
   src=$1
-  dir=$2
 
   if [ -f $src.tar.gz ]; then
     echo "tar zxpf $src.tar.gz"
@@ -273,10 +272,10 @@ extract_src () {
   done
 
   if [ -z "$mode" ]; then
-    do_extract_src $src $dir
+    do_extract_src $src
   else
     for arch in ${ARCHES[@]}; do
-      do_extract_src $src $dir
+      do_extract_src $src
       echo "mv $dir ${dir}_$arch"
       mv $dir ${dir}_$arch
     done
