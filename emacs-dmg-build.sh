@@ -869,6 +869,16 @@ for spec in ${TSGRAMMARS[@]}; do
       export LDFLAGS="$BUILD_LDFLAGS"
     fi
 
+    # xxx Avoid running tree-sitter cli
+    if [ src/grammar.json -ot grammar.js ]; then
+      echo "touch src/grammar.json"
+      touch src/grammar.json
+    fi
+    if [ src/parser.c -ot src/grammar.json ]; then
+      echo "touch src/parser.c"
+      touch src/parser.c
+    fi
+
     # Adjust install_name to be relative to @rpath for bundled libraries
     echo "make -j$CORES LIBDIR=@rpath SOEXTVER=dylib"
     make -j$CORES LIBDIR=@rpath SOEXTVER=dylib
