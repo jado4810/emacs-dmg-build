@@ -268,8 +268,8 @@ get_source () {
   verify=$3
 
   if [ ! -f $src ]; then
-    echo "curl -L $url > $src"
-    if ! curl -L $url > $src; then
+    echo "curl -qfL $url > $src"
+    if ! curl -qfL $url > $src; then
       rm -f $src
       exit 1
     fi
@@ -281,8 +281,8 @@ get_source () {
       return
     fi
 
-    echo "curl -L $url.sig > $src.sig"
-    if ! curl -L $url.sig > $src.sig; then
+    echo "curl -qfL $url.sig > $src.sig"
+    if ! curl -qfL $url.sig > $src.sig; then
       rm -f $src.sig
       exit 1
     fi
@@ -290,8 +290,8 @@ get_source () {
     case $verify in
     gnusig)
       if [ ! $GNUKEY -nt $LOGFILE ]; then
-        echo "curl $GNUKEYURL > $GNUKEY"
-        if ! curl $GNUKEYURL > $GNUKEY; then
+        echo "curl -qf $GNUKEYURL > $GNUKEY"
+        if ! curl -qf $GNUKEYURL > $GNUKEY; then
           rm -f $GNUKEY
           exit 1
         fi
@@ -307,8 +307,8 @@ get_source () {
 
     gtlsig)
       if [ ! $GTLKEY -nt $LOGFILE ]; then
-        echo "curl $GTLKEYURL | gpg --dearmor > $GTLKEY"
-        if ! curl $GTLKEYURL | gpg --dearmor > $GTLKEY; then
+        echo "curl -qf $GTLKEYURL | gpg --dearmor > $GTLKEY"
+        if ! curl -qf $GTLKEYURL | gpg --dearmor > $GTLKEY; then
           rm -f $GTLKEY
           exit 1
         fi
@@ -517,8 +517,8 @@ else
           exit 1
           ;;
         esac
-        echo "curl -L $url | tar ${sw}xf -"
-        if ! curl -L $url | tar ${sw}xf -; then
+        echo "curl -qfL $url | tar ${sw}xf -"
+        if ! curl -qfL $url | tar ${sw}xf -; then
           cd ..
           rm -rf $name
           exit 1
