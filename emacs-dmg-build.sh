@@ -184,6 +184,7 @@ parse_versions () {
   *)
     echo >&2 "Illegal version"
     exit 1
+    ;;
   esac
 
   echo "$major $minor $beta"
@@ -332,7 +333,6 @@ gen_univ_binaries () {
 
 if [ "$1" = "-n" -o "$1" = "--no-pull" ]; then
 
-  notfound=0
   for spec in ${TSGRAMMARS[@]}; do
     repo=${spec#*;}
     repo=${repo%%;*}
@@ -342,15 +342,15 @@ if [ "$1" = "-n" -o "$1" = "--no-pull" ]; then
     http*)
       if [ ! -d $GRAMMARSSRC/$name ]; then
         echo >&2 "tree-sitter grammar source for $name not found."
-        notfound=1
+        exit 1
       fi
+      ;;
+    *)
+      echo >&2 "Illegal repository spec"
+      exit 1
       ;;
     esac
   done
-
-  if [ $notfound -ne 0 ]; then
-    exit 1
-  fi
 
 else
 
@@ -391,9 +391,17 @@ else
         *.tar.xz)
           sw=J
           ;;
+        *)
+          echo >&2 "Illegal archive format"
+          exit 1
+          ;;
         esac
         echo "curl -L $url | tar ${sw}xf -"
-        curl -L $url | tar ${sw}xf -
+        if ! curl -L $url | tar ${sw}xf -; then
+          cd ..
+          rm -rf $name
+          exit 1
+        fi
 
         echo "touch $GRAMMARSSRC/$name/$tag"
         touch $GRAMMARSSRC/$name/$tag
@@ -405,7 +413,9 @@ else
         echo "cd $GRAMMARSSRC/$name"
         cd $GRAMMARSSRC/$name
         echo "git pull"
-        git pull
+        if ! git pull; then
+          exit 1
+        fi
       else
         if [ ! -d $GRAMMARSSRC ]; then
           echo "mkdir $GRAMMARSSRC"
@@ -414,7 +424,10 @@ else
         echo "cd $GRAMMARSSRC"
         cd $GRAMMARSSRC
         echo "git clone $repo $name"
-        git clone $repo $name
+        if ! git clone $repo $name; then
+          rm -rf $name
+          exit 1
+        fi
       fi
       ;;
     esac
