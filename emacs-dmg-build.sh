@@ -307,8 +307,8 @@ get_source () {
 
     gtlsig)
       if [ ! $GTLKEY -nt $LOGFILE ]; then
-        echo "curl $GTLKEYURL | gpg --dearmor -o $GTLKEY -"
-        if ! curl $GTLKEYURL | gpg --dearmor -o $GTLKEY -; then
+        echo "curl $GTLKEYURL | gpg --dearmor > $GTLKEY"
+        if ! curl $GTLKEYURL | gpg --dearmor > $GTLKEY; then
           rm -f $GTLKEY
           exit 1
         fi
