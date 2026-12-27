@@ -111,8 +111,7 @@ NETTLEVER=4.0
 NETTLEURL=https://ftpmirror.gnu.org/nettle/nettle-$NETTLEVER.tar.gz
 
 GNUTLSVER=3.8.14
-GNUTLSREL=3.8
-GNUTLSURL=https://www.gnupg.org/ftp/gcrypt/gnutls/v$GNUTLSREL/gnutls-$GNUTLSVER.tar.xz
+GNUTLSURL=https://www.gnupg.org/ftp/gcrypt/gnutls/v${GNUTLSVER%.*}/gnutls-$GNUTLSVER.tar.xz
 
 TREESITVER=0.27.3
 TREESITURL=https://github.com/tree-sitter/tree-sitter/archive/refs/tags/v$TREESITVER.tar.gz
