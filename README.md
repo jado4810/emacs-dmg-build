@@ -24,68 +24,21 @@ And more, modern high resolution icons set delivered from [Emacs MacPort](https:
 How to build
 ------------
 
-### 1\. Get sources
-
-Fetch below and store under `sources`.
-It will recognize both `.tar.gz` and `.tar.xz` formats automatically.
-
-#### a. Source of Gnu Emacs
-
-Available on Gnu mirror ([https://ftpmirror.gnu.org/emacs/](https://ftpmirror.gnu.org/emacs/)),
-or primary ([https://ftp.gnu.org/gnu/emacs/](https://ftp.gnu.org/gnu/emacs/)).
-
-#### b. Source of libtasn1
-
-Implementation for handling ASN.1 structures, required for GnuTLS when using GnuTLS-3.8.14 or later.
-
-Available on Gnu mirror ([https://ftpmirror.gnu.org/libtasn1/](https://ftpmirror.gnu.org/libtasn1/)),
-or primary ([https://ftp.gnu.org/gnu/libtasn1/](https://ftp.gnu.org/gnu/libtasn1/)).
-
-#### c. Source of Gnu GMP
-
-Implementation of multiple precision arithmetic, required for GnuTLS and nettle when using GnuTLS-3.8.14 or later.
-
-Available on Gnu mirror ([https://ftpmirror.gnu.org/gmp/](https://ftpmirror.gnu.org/gmp/)),
-primary ([https://ftp.gnu.org/gnu/gmp/](https://ftp.gnu.org/gnu/gmp/)),
-or project official site ([https://gmplib.org/download/gmp/](https://gmplib.org/download/gmp/)).
-
-#### d. Source of nettle
-
-Implementation of cryptographic algorithm, required for GnuTLS.
-
-Available on Gnu mirror ([https://ftpmirror.gnu.org/nettle/](https://ftpmirror.gnu.org/nettle/)),
-or primary ([https://ftp.gnu.org/gnu/nettle/](https://ftp.gnu.org/gnu/nettle/)).
-
-#### e. Source of GnuTLS
-
-Implementation of SSL/TLS.
-Emacs requires GnuTLS, not OpenSSL coming with macOS.
-
-Available on official site ([https://www.gnutls.org/download.html](https://www.gnutls.org/download.html)),
-or GitLab tags page ([https://gitlab.com/gnutls/gnutls/-/tags](https://gitlab.com/gnutls/gnutls/-/tags)).
-
-#### f. Source of tree-sitter
-
-Implementation of parsing algorithm used by treesit.
-
-Available on releases page ([https://github.com/tree-sitter/tree-sitter/releases](https://github.com/tree-sitter/tree-sitter/releases)) under GitHub project site.
-
-> [!NOTE]
->
-> We get sources of required grammar rules automatically with git.
-
-### 2\. Setup build environment
+### 1\. Setup build environment
 
 Edit the build script (`emacs-dmg-build.sh`) to modify the following variables near the top.
 
-#### a. Versions of each sources
+#### a. Version of Emacs
 
-Set `EMACSVER`, `LIBTASN1VER`, `GMPVER`, `NETTLEVER`, `GNUTLSVER` and `TREESITVER` values to match those of retrieved ones.
+Set `EMACSVER` to the version to build.
+The default value is the latest release version, but commented older ones or (if exists) beta, rc ones are also available.
+
+Git head is not supported for now.
 
 > [!NOTE]
 >
-> We checked the versions specified in the build script, but newer ones should work, especially for required libraries.
-> In that case, set versions in the script to match retrieved ones.
+> For sources other than Emacs, it uses the latest versions that have been verified to work.
+> Also, now all sources including Emacs are downloaded automatically.
 
 #### b. Path where site-lisp will be stored
 
@@ -159,7 +112,7 @@ The default value is 4, and it works fine in the recent mac environments.
 > In the environment with more than 4 performance cores, it will reduce a little on build time to set it to the number of those cores.
 > However, since over half of build time is spent in executing configure, it seems to be within the variability.
 
-### 3\. Store custom images
+### 2\. Store custom images
 
 When setting `USEAPPICON` or `USESPLASH` to `yes`, store corresponding images under `custom-images`.
 It is not necessary to store all of image files since only the found files would be replaced.
@@ -167,7 +120,7 @@ It is not necessary to store all of image files since only the found files would
 * In the case of `USEAPPICON=yes` - `Emacs.icns` and `document.icns`
 * In the case of `USESPLASH=yes` - `splash.png`, `splash.xpm` and `splash.pbm`
 
-### 4\. Prepare the required tools
+### 3\. Prepare the required tools
 
 Install the tools required to build if not installed yet.
 These would be used only when building and have no dependencies from the dmg package contents to be built.
@@ -206,12 +159,25 @@ Install it via homebrew and so on.
 $ brew install pkgconf
 ```
 
-### 5\. Execute the build script
+#### e. GnuPG (optional)
+
+If GnuPG exists, verifications of some downloaded sources available.
+Install it via homebrew and so on.
+
+```console
+$ brew install gnupg
+```
+
+You can also use [GPG Suite](https://gpgtools.org/) or [MacGPG2](https://github.com/GPGTools/MacGPG2) and so on; it uses gpg and gpgv executable on the command line.
+
+### 4\. Execute the build script
 
 Execute the build script to create the dmg package under `build`.
 
-First, it gets required sources of grammar rules for treesit.
-It tries to update to the current version with "git pull" if already got; `-n` available to disable updating.
+First, if the sources has not yet been get, it retrieves necessary ones and store them under `sources`.
+
+Next, it gets required sources of grammar rules for treesit.
+It tries to update to the current version if already got; `-n` option available to disable updating.
 
 ```console
 $ sh emacs-dmg-build.sh [-n]
@@ -242,3 +208,12 @@ External patches under [patches/plus](./patches/plus), [patches/inline](./patche
 * Emacs Plus - https://github.com/d12frosted/homebrew-emacs-plus
 * ns-inline-patch - https://github.com/takaxp/ns-inline-patch
 * Emacs MacPort - https://github.com/jdtsmith/emacs-mac
+
+### Distributors of each sources
+
+* Gnu Emacs … https://www.gnu.org/software/emacs/download.html
+* libtasn1 … https://www.gnu.org/software/libtasn1/
+* Gnu GMP … https://gmplib.org/
+* nettle … https://www.lysator.liu.se/~nisse/nettle/
+* GnuTLS … https://gnutls.org/download.html
+* tree-sitter … https://github.com/tree-sitter/tree-sitter/releases

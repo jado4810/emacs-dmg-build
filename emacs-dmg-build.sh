@@ -15,21 +15,6 @@ set -e -o pipefail
 EMACSVER=31.1
 #EMACSVER=31.2-rc2
 
-# libtasn1 version
-LIBTASN1VER=4.21.0
-
-# GMP version
-GMPVER=6.3.0
-
-# nettle version
-NETTLEVER=4.0
-
-# GnuTLS version
-GNUTLSVER=3.8.14
-
-# tree-sitter version
-TREESITVER=0.27.3
-
 # site-lisp path
 SITELISP="/Library/Application Support/Emacs/site-lisp"
 
@@ -92,6 +77,45 @@ BUILDDIR=$SCRIPTDIR/build
 PATCHDIR=$SCRIPTDIR/patches
 HRICONDIR=$SCRIPTDIR/icons
 IMAGEDIR=$SCRIPTDIR/custom-images
+
+# Emacs download
+
+case $EMACSVER in
+*.*.*|*.*-rc*)
+  EMACSURL=https://alpha.gnu.org/gnu/emacs/pretest/emacs-$EMACSVER.tar.xz
+  ;;
+*.*)
+  EMACSURL=https://ftpmirror.gnu.org/emacs/emacs-$EMACSVER.tar.xz
+  ;;
+*)
+  echo >&2 "Illegal emacs version"
+  exit 1
+  ;;
+esac
+
+# Required libraries versions and downloads
+
+GNUKEYURL=https://ftp.gnu.org/gnu/gnu-keyring.gpg
+GNUKEY=$SRCDIR/gnu-keyring.gpg
+
+GTLKEYURL=https://www.gnutls.org/gnutls-release-keyring.gpg
+GTLKEY=$SRCDIR/gnutls-keyring.gpg
+
+LIBTASN1VER=4.21.0
+LIBTASN1URL=https://ftpmirror.gnu.org/libtasn1/libtasn1-$LIBTASN1VER.tar.gz
+
+GMPVER=6.3.0
+GMPURL=https://ftpmirror.gnu.org/gmp/gmp-$GMPVER.tar.xz
+
+NETTLEVER=4.0
+NETTLEURL=https://ftpmirror.gnu.org/nettle/nettle-$NETTLEVER.tar.gz
+
+GNUTLSVER=3.8.14
+GNUTLSREL=3.8
+GNUTLSURL=https://www.gnupg.org/ftp/gcrypt/gnutls/v$GNUTLSREL/gnutls-$GNUTLSVER.tar.xz
+
+TREESITVER=0.27.3
+TREESITURL=https://github.com/tree-sitter/tree-sitter/archive/refs/tags/v$TREESITVER.tar.gz
 
 # Sources
 
@@ -182,7 +206,7 @@ parse_versions () {
     beta=0
     ;;
   *)
-    echo >&2 "Illegal version"
+    echo >&2 "Illegal emacs version"
     exit 1
     ;;
   esac
@@ -238,6 +262,75 @@ PATCHES=(`find_patches plus`)
 
 # Common operations
 
+get_source () {
+  url=$1
+  src=$2.tar.${url##*.}
+  verify=$3
+
+  if [ ! -f $src ]; then
+    echo "curl -L $url > $src"
+    if ! curl -L $url > $src; then
+      rm -f $src
+      exit 1
+    fi
+  fi
+
+  if [ -n "$verify" -a ! -f $src.sig ]; then
+    if [ -z `which gpg` -o -z `which gpgv` ]; then
+      echo >&2 "warning: gpg not installed, skip verifying"
+      return
+    fi
+
+    echo "curl -L $url.sig > $src.sig"
+    if ! curl -L $url.sig > $src.sig; then
+      rm -f $src.sig
+      exit 1
+    fi
+
+    case $verify in
+    gnusig)
+      if [ ! $GNUKEY -nt $LOGFILE ]; then
+        echo "curl $GNUKEYURL > $GNUKEY"
+        if ! curl $GNUKEYURL > $GNUKEY; then
+          rm -f $GNUKEY
+          exit 1
+        fi
+      fi
+
+      echo "gpgv --keyring $GNUKEY $src.sig $src"
+      if ! gpgv --keyring $GNUKEY $src.sig $src; then
+        echo >&2 "verify failed: $src"
+        rm -f $src $src.sig
+        exit 1
+      fi
+      ;;
+
+    gtlsig)
+      if [ ! $GTLKEY -nt $LOGFILE ]; then
+        echo "curl $GTLKEYURL | gpg --dearmor -o $GTLKEY -"
+        if ! curl $GTLKEYURL | gpg --dearmor -o $GTLKEY -; then
+          rm -f $GTLKEY
+          exit 1
+        fi
+      fi
+
+      echo "gpgv --keyring $GTLKEY $src.sig $src"
+      if ! gpgv --keyring $GTLKEY $src.sig $src; then
+        echo >&2 "verify failed: $src"
+        rm -f $src $src.sig
+        exit 1
+      fi
+      ;;
+
+    *)
+      echo >&2 "Illegal verify type"
+      rm -f $src $src.sig
+      exit 1
+      ;;
+    esac
+  fi
+}
+
 do_extract_src () {
   src=$1
 
@@ -248,11 +341,9 @@ do_extract_src () {
     echo "tar Jxpf $src.tar.xz"
     tar Jxpf $src.tar.xz
   else
-    echo >&2 "not found: $src.tar.gz|xz"
+    echo >&2 "Illegal archive format"
     exit 1
   fi
-  echo "xattr -cr $dir"
-  xattr -cr $dir
 }
 
 extract_src () {
@@ -328,6 +419,36 @@ gen_univ_binaries () {
     rm -rf ${PKGROOT}_$arch
   done
 }
+
+# Get sources -----------------
+
+notfound=
+for src in $EMACSSRC $LIBTASN1SRC $GMPSRC $NETTLESRC $GNUTLSSRC $TREESITSRC; do
+  if [ -f $src.tar.gz ]; then
+    continue
+  elif [ -f $src.tar.xz ]; then
+    continue
+  else
+    notfound=yes
+    break
+  fi
+done
+
+if [ -n "$notfound" ]; then
+  echo
+  echo "*************************************************"
+  echo "**************** Getting sources ****************"
+  echo "*************************************************"
+  echo
+  date +"%Y/%m/%d %T - Get" > $LOGFILE
+
+  get_source $EMACSURL $EMACSSRC gnusig
+  get_source $LIBTASN1URL $LIBTASN1SRC gnusig
+  get_source $GMPURL $GMPSRC gnusig
+  get_source $NETTLEURL $NETTLESRC gnusig
+  get_source $GNUTLSURL $GNUTLSSRC gtlsig
+  get_source $TREESITURL $TREESITSRC
+fi
 
 # Clone or pull tree-sitter grammars source repositories -----------------
 

@@ -26,69 +26,21 @@ Emacs29以降で標準となったtreesitに対応しており、いくつかの
 使い方
 ------
 
-### 1\. ソースの取得
-
-以下を取得して`sources`以下に格納してください。
-`.tar.gz`・`.tar.xz`どちらの形式でも自動認識します。
-
-#### a. Gnu Emacs本体のソース
-
-Gnuミラー([https://ftpmirror.gnu.org/emacs/](https://ftpmirror.gnu.org/emacs/))からダウンロードできます。
-メインサーバー([https://ftp.gnu.org/gnu/emacs/](https://ftp.gnu.org/gnu/emacs/))も利用できます。
-
-#### b. libtasn1のソース
-
-GnuTLSに必須となる、ASN.1構造を扱う実装です。
-GnuTLS-3.8.14以降で必須となりました。
-
-Gnuミラー([https://ftpmirror.gnu.org/libtasn1/](https://ftpmirror.gnu.org/libtasn1/))からダウンロードできます。
-メインサーバー([https://ftp.gnu.org/gnu/libtasn1/](https://ftp.gnu.org/gnu/libtasn1/))も利用できます。
-
-#### c. Gnu GMPのソース
-
-GnuTLSおよびnettleに必須となる、多倍長演算の実装です。
-GnuTLS-3.8.14以降で必須となりました。
-
-Gnuミラー([https://ftpmirror.gnu.org/gmp/](https://ftpmirror.gnu.org/gmp/))からダウンロードできます。
-メインサーバー([https://ftp.gnu.org/gnu/nettle/](https://ftp.gnu.org/gnu/nettle/))や公式サイト([https://gmplib.org/download/gmp/](https://gmplib.org/download/gmp/))も利用できます。
-
-#### d. nettleのソース
-
-GnuTLSに必須となる、暗号アルゴリズムの実装です。
-
-Gnuミラー([https://ftpmirror.gnu.org/nettle/](https://ftpmirror.gnu.org/nettle/))からダウンロードできます。
-メインサーバー([https://ftp.gnu.org/gnu/nettle/](https://ftp.gnu.org/gnu/nettle/))も利用できます。
-
-#### e. GnuTLSのソース
-
-SSL/TLSの実装です。
-EmacsはmacOS標準のOpenSSLではなく、GnuTLSが必要です。
-
-公式サイト([https://www.gnutls.org/download.html](https://www.gnutls.org/download.html))からダウンロードできます。
-GitLabプロジェクトのタグページ([https://gitlab.com/gnutls/gnutls/-/tags](https://gitlab.com/gnutls/gnutls/-/tags))も利用できます。
-
-#### f. tree-sitterのソース
-
-treesitが用いる構文解析アルゴリズムの実装です。
-
-GitHubプロジェクトのリリースページ([https://github.com/tree-sitter/tree-sitter/releases](https://github.com/tree-sitter/tree-sitter/releases))からダウンロードできます。
-
-> [!NOTE]
->
-> 文法規則のソースは、必要なものをgitで自動的に取得します。
-
-### 2\. ビルド環境の設定
+### 1\. ビルド環境の設定
 
 ビルドスクリプト(`emacs-dmg-build.sh`)を編集し、先頭付近の以下の設定値を修正してください。
 
-#### a. 各ソースのバージョン
+#### a. Emacsのバージョン
 
-`EMACSVER`・`LIBTASN1VER`・`GMPVER`・`NETTLEVER`・`GNUTLSVER`・`TREESITVER`の値を、実際に取得したものと一致するようにしてください。
+`EMACSVER`の値を、ビルド対象に合わせて設定してください。
+デフォルトでは最新のリリース版としていますが、コメントアウトされている旧バージョンや、(あれば)β版もしくはRC版も選択できます。
+
+現状では、Git headには対応していません。
 
 > [!NOTE]
 >
-> ビルドスクリプト中に指定したバージョンのものは動作確認済みですが、特に依存ライブラリーについては、それより新しいものでもおそらく動作します。
-> その場合、ビルドスクリプト中の指定を取得したバージョンに合わせてください。
+> Emacs以外のソース群については、動作確認済みの最新版を使用します。
+> また、Emacsを含め、全てのソースを自動的にダウンロードするようにしました。
 
 #### b. site-lispの格納先パス
 
@@ -164,7 +116,7 @@ macOS26 Tahoe以前のApple Silicon環境では、`ARCHES=(arm64 x86_64)`とす�
 > パフォーマンスコアの数が4より多い場合は、その数に合わせると若干ビルド時間の短縮が可能です。
 > ただ、ビルド時間の過半数はconfigureが費やしている状況であることから、ほぼ誤差の範囲ではないかと思われます。
 
-### 3\. カスタム画像の格納
+### 2\. カスタム画像の格納
 
 `USEAPPICON`あるいは`USESPLASH`を`yes`に設定した場合、対応する画像データを`custom-images`以下に格納してください。
 いずれも、格納したファイルのみを置き換えるため、全てを格納する必要はありません。
@@ -172,7 +124,7 @@ macOS26 Tahoe以前のApple Silicon環境では、`ARCHES=(arm64 x86_64)`とす�
 * `USEAPPICON=yes`を設定した場合 … `Emacs.icns`・`document.icns`
 * `USESPLASH=yes`を設定した場合 … `splash.png`・`splash.xpm`・`splash.pbm`
 
-### 4\. 必要なツールの準備
+### 3\. 必要なツールの準備
 
 ビルドに必要なツールがインストールされていない場合は適宜インストールしてください。
 これらはビルド時のみに用いられ、作成されるdmgパッケージからの依存は発生しません。
@@ -211,12 +163,27 @@ homebrew等でインストールしてください。
 $ brew install pkgconf
 ```
 
-### 5\. ビルドスクリプトを実行
+#### e. GnuPG(オプション)
+
+GnuPGが使用可能な場合、一部のソースについて、ダウンロード後に署名の検証を行うことができます。
+homebrew等でインストールしてください。
+
+```console
+$ brew install gnupg
+```
+
+また、[GPG Suite](https://gpgtools.org/)や[MacGPG2](https://github.com/GPGTools/MacGPG2)等も利用できます。
+コマンドラインでgpgおよびgpgvが実行可能であれば、それを使用します。
+
+### 4\. ビルドスクリプトを実行
 
 ビルドスクリプトを実行すると、`build`以下にdmgパッケージを生成します。
 
-まず、treesitの文法規則のソースを取得します。
-取得済みの場合 git pull で最新への更新を行いますが、更新が不要な場合は`-n`を追加してください。
+まず、ソースが未取得の場合、必要なものを適宜取得し、`sources`以下に格納します。
+
+さらに、treesitの文法規則のソースを取得します。
+取得済みの場合最新への更新を行います。
+更新が不要な場合は`-n`オプションを指定してください。
 
 ```console
 $ sh emacs-dmg-build.sh [-n]
@@ -248,3 +215,12 @@ perl-ts-modeを使用する場合、以下で公開しているファイルをlo
 * Emacs Plus … https://github.com/d12frosted/homebrew-emacs-plus
 * ns-inline-patch … https://github.com/takaxp/ns-inline-patch
 * Emacs MacPort … https://github.com/jdtsmith/emacs-mac
+
+### 各ソースの配布元
+
+* Gnu Emacs … https://www.gnu.org/software/emacs/download.html
+* libtasn1 … https://www.gnu.org/software/libtasn1/
+* Gnu GMP … https://gmplib.org/
+* nettle … https://www.lysator.liu.se/~nisse/nettle/
+* GnuTLS … https://gnutls.org/download.html
+* tree-sitter … https://github.com/tree-sitter/tree-sitter/releases
