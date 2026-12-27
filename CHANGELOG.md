@@ -3,6 +3,9 @@
 ## 31.2
 
 * For Emacs-31.2
+* Download all sources automatically
+    * Fix the versions of libraries other than Emacs
+    * Verify some downloaded sources if gpg available (optional)
 * Some tweaks on build environment
     * Avoid error about Xcode SDK version mismatch especially with older macOS
     * Fix some values of constants derived from build environment, such as,
