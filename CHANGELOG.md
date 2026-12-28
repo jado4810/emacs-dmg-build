@@ -21,7 +21,7 @@
         * Also, add libtasn1-4.21.0 and GMP-6.3.0 because bundled libraries are
           no longer available
     * tree-sitter-0.27.3
-* Add treesit grammars for perl and pod
+* Add treesit grammars for html, css, perl and pod
 
 ## 31.1 (2026-08-25)
 
