@@ -217,3 +217,6 @@ External patches under [patches/plus](./patches/plus), [patches/inline](./patche
 * nettle … https://www.lysator.liu.se/~nisse/nettle/
 * GnuTLS … https://gnutls.org/download.html
 * tree-sitter … https://github.com/tree-sitter/tree-sitter/releases
+* tree-sitter languages
+    * Other than below … https://github.com/tree-sitter
+    * Perl … https://github.com/tree-sitter-perl/tree-sitter-perl

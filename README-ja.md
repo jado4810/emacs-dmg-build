@@ -224,3 +224,6 @@ perl-ts-modeを使用する場合、以下で公開しているファイルをlo
 * nettle … https://www.lysator.liu.se/~nisse/nettle/
 * GnuTLS … https://gnutls.org/download.html
 * tree-sitter … https://github.com/tree-sitter/tree-sitter/releases
+* tree-sitter言語モジュール
+    * 下記以外 … https://github.com/tree-sitter
+    * Perl … https://github.com/tree-sitter-perl/tree-sitter-perl
